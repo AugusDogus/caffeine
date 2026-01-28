@@ -12,22 +12,10 @@ const INPUT_KEYBOARD = 1;
 const KEYEVENTF_KEYUP = 0x0002;
 const VK_F15 = 0x7e;
 
-// SetThreadExecutionState flags
-const ES_CONTINUOUS = 0x80000000;
-const ES_SYSTEM_REQUIRED = 0x00000001;
-const ES_DISPLAY_REQUIRED = 0x00000002;
-
-// Load Windows libraries
+// Load Windows user32.dll
 const user32 = dlopen(`user32.${suffix}`, {
   SendInput: {
     args: [FFIType.u32, FFIType.ptr, FFIType.i32],
-    returns: FFIType.u32,
-  },
-});
-
-const kernel32 = dlopen(`kernel32.${suffix}`, {
-  SetThreadExecutionState: {
-    args: [FFIType.u32],
     returns: FFIType.u32,
   },
 });
@@ -91,91 +79,19 @@ function simulateF15(): void {
   }
 }
 
-/**
- * Use SetThreadExecutionState to prevent sleep (alternative to key simulation)
- */
-function setExecutionState(
-  preventSleep: boolean,
-  preventDisplayOff: boolean = true
-): void {
-  let state = ES_CONTINUOUS;
-  if (preventSleep) state |= ES_SYSTEM_REQUIRED;
-  if (preventDisplayOff) state |= ES_DISPLAY_REQUIRED;
+// Parse interval from command line (default: 59 seconds)
+const interval = parseInt(process.argv[2] ?? "59", 10) || 59;
 
-  const result = kernel32.symbols.SetThreadExecutionState(state);
-  if (result === 0) {
-    console.error("SetThreadExecutionState failed");
-  }
-}
+console.log("☕ Caffeine - Keeping your system awake");
+console.log(`   Interval: ${interval} seconds`);
+console.log("   Press Ctrl+C to stop\n");
 
-/**
- * Parse command line arguments
- */
-interface CaffeineOptions {
-  interval: number; // seconds between key simulations
-  useStes: boolean; // use SetThreadExecutionState instead of SendInput
-  allowScreensaver: boolean; // allow screensaver (only with -stes)
-}
+// Immediate first simulation
+simulateF15();
+console.log(`[${new Date().toLocaleTimeString()}] Simulated F15 key press`);
 
-function parseArgs(): CaffeineOptions {
-  const args = process.argv.slice(2);
-  const options: CaffeineOptions = {
-    interval: 59,
-    useStes: false,
-    allowScreensaver: false,
-  };
-
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-
-    if (arg === "-stes") {
-      options.useStes = true;
-    } else if (arg === "-allowss") {
-      options.useStes = true;
-      options.allowScreensaver = true;
-    } else if (/^\d+$/.test(arg)) {
-      options.interval = parseInt(arg, 10);
-    }
-  }
-
-  return options;
-}
-
-/**
- * Main entry point
- */
-async function main(): Promise<void> {
-  const options = parseArgs();
-
-  console.log("☕ Caffeine - Keeping your system awake");
-  console.log(`   Mode: ${options.useStes ? "SetThreadExecutionState" : "SendInput (F15)"}`);
-  console.log(`   Interval: ${options.interval} seconds`);
-  console.log("   Press Ctrl+C to stop\n");
-
-  if (options.useStes) {
-    // Use SetThreadExecutionState
-    setExecutionState(true, !options.allowScreensaver);
-    console.log("[*] Execution state set, system will stay awake");
-
-    // Keep the process running
-    await new Promise(() => {});
-  } else {
-    // Simulate F15 key press every interval
-    console.log("[*] Starting key simulation loop...");
-
-    // Immediate first simulation
-    simulateF15();
-    console.log(`[${new Date().toLocaleTimeString()}] Simulated F15 key press`);
-
-    // Then every interval seconds
-    setInterval(() => {
-      simulateF15();
-      console.log(`[${new Date().toLocaleTimeString()}] Simulated F15 key press`);
-    }, options.interval * 1000);
-
-    // Keep the process running
-    await new Promise(() => {});
-  }
-}
-
-main().catch(console.error);
+// Then every interval seconds (setInterval keeps the process alive)
+setInterval(() => {
+  simulateF15();
+  console.log(`[${new Date().toLocaleTimeString()}] Simulated F15 key press`);
+}, interval * 1000);
