@@ -1,5 +1,5 @@
 /**
- * Frida runner - spawns caffeine.exe and instruments it
+ * Frida runner - instruments executables to trace Windows API calls
  */
 
 import * as frida from "frida";
@@ -7,16 +7,17 @@ import { readFileSync } from "fs";
 import { join } from "path";
 
 async function main() {
-  const monitorDuration = parseInt(process.argv[2]) || 15;
+  const target = process.argv[2] || "./caffeine.exe";
+  const monitorDuration = parseInt(process.argv[3]) || 15;
   const scriptPath = join(import.meta.dir, "scripts", "trace-apis.js");
 
   console.log("[*] Loading Frida script from:", scriptPath);
   const fridaScript = readFileSync(scriptPath, "utf-8");
 
-  console.log("[*] Spawning caffeine.exe with Frida instrumentation...\n");
+  console.log(`[*] Spawning ${target} with Frida instrumentation...\n`);
 
   const device = await frida.getLocalDevice();
-  const pid = await device.spawn("./caffeine.exe");
+  const pid = await device.spawn(target);
   const session = await device.attach(pid);
 
   const script = await session.createScript(fridaScript);

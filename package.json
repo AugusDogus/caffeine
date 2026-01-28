@@ -1,10 +1,14 @@
 {
   "name": "caffeine",
-  "module": "src/index.ts",
+  "module": "src/caffeine.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "start": "bun run src/caffeine.ts",
+    "trace": "bun run src/frida/runner.ts",
+    "trace:exe": "bun run src/frida/runner.ts ./caffeine.exe 65"
+  },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^0.71.2",
     "@types/bun": "latest",
     "@types/frida-gum": "^19.0.1"
   },
