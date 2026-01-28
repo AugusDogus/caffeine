@@ -5,7 +5,9 @@
   "private": true,
   "scripts": {
     "start": "bun run src/caffeine.ts",
+    "start:tray": "bun run src/tray.ts",
     "build": "bun build ./src/caffeine.ts --compile --outfile dist/caffeine",
+    "build:tray": "bun build --compile ./src/tray.ts ./src/tray-worker.ts --outfile dist/caffeine-tray",
     "trace": "bun run src/frida/runner.ts",
     "trace:exe": "bun run src/frida/runner.ts ./caffeine.exe 65"
   },
