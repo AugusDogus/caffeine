@@ -3,7 +3,7 @@
  * Based on the Zig implementation in main.zig
  */
 
-import { dlopen, FFIType, ptr, suffix, JSCallback } from "bun:ffi";
+import { dlopen, FFIType, JSCallback, ptr, suffix } from "bun:ffi";
 
 // ============================================================================
 // Windows API Constants
@@ -97,17 +97,13 @@ let g_worker: Worker | null = null;
 
 async function startWorker(interval: number): Promise<void> {
   return new Promise((resolve, reject) => {
-    // Reference the worker - it will be bundled when using:
-    // bun build --compile ./src/tray.ts ./src/tray-worker.ts
     g_worker = new Worker("./src/tray-worker.ts");
 
     g_worker.onmessage = (event) => {
-      const { type } = event.data;
-      if (type === "ready") {
+      if (event.data.type === "ready") {
         g_worker!.postMessage({ type: "start", interval });
         resolve();
       }
-      // Note: "simulated" messages won't be received while GetMessageW is blocking
     };
 
     g_worker.onerror = (err) => {

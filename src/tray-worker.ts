@@ -33,7 +33,6 @@ function simulateF15(): void {
   inputs.set(createKeyboardInput(VK_F15, 0), 0);
   inputs.set(createKeyboardInput(VK_F15, KEYEVENTF_KEYUP), INPUT_SIZE);
   user32.symbols.SendInput(2, ptr(inputs), INPUT_SIZE);
-  postMessage({ type: "simulated", time: new Date().toLocaleTimeString() });
 }
 
 declare const self: Worker;
@@ -44,12 +43,9 @@ self.onmessage = (event: MessageEvent) => {
   const { type, interval } = event.data;
 
   if (type === "start") {
-    // Immediate first simulation
     simulateF15();
-    // Then on interval
     intervalId = setInterval(simulateF15, interval * 1000);
   } else if (type === "simulate") {
-    // Manual trigger
     simulateF15();
   } else if (type === "stop") {
     if (intervalId) {
